@@ -4,6 +4,30 @@ jobs:
   post:
     runs-on: ubuntu-latest
     steps:
+      - name: Check PAT with GitHub user API
+        env:
+          PAT: ${{ secrets.OCTOPUS_TEST_PAT }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          req = urllib.request.Request(
+              "https://api.github.com/user",
+              headers={
+                  "Authorization": "Bearer " + os.environ["PAT"],
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "Mozilla/5.0",
+              },
+              method="GET",
+          )
+          try:
+              with urllib.request.urlopen(req) as r:
+                  data = json.loads(r.read().decode())
+                  print("USER_STATUS", r.status)
+                  print("USER_LOGIN", data.get("login"))
+          except urllib.error.HTTPError as e:
+              print("USER_STATUS", e.code)
+              print("USER_LOGIN", None)
+          PY
       - name: POST review endpoint
         env:
           PAT: ${{ secrets.OCTOPUS_TEST_PAT }}
