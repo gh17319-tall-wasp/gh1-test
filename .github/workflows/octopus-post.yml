@@ -1,0 +1,35 @@
+name: Octopus POST test
+on: workflow_dispatch
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: POST review endpoint
+        env:
+          PAT: ${{ secrets.OCTOPUS_TEST_PAT }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          payload = {
+              "owner": "gh17319-tall-wasp",
+              "repo": "gh1-test",
+              "prNumber": 1,
+              "prTitle": "test",
+              "prAuthor": "gh17319-tall-wasp",
+              "diff": "README -old +new",
+              "githubToken": os.environ["PAT"],
+          }
+          req = urllib.request.Request(
+              "https://octopus-review.ai/api/github-action/review",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req) as r:
+                  print("STATUS", r.status)
+                  print("BODY", r.read().decode())
+          except urllib.error.HTTPError as e:
+              print("STATUS", e.code)
+              print("BODY", e.read().decode())
+          PY
