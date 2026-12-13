@@ -4,16 +4,16 @@ jobs:
   post:
     runs-on: ubuntu-latest
     steps:
-      - name: Check PAT with GitHub user API
+      - name: Check token with GitHub user API
         env:
-          PAT: ${{ secrets.OCTOPUS_TEST_PAT }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
           req = urllib.request.Request(
               "https://api.github.com/user",
               headers={
-                  "Authorization": "Bearer " + os.environ["PAT"],
+                  "Authorization": "Bearer " + os.environ["GH_TOKEN"],
                   "Accept": "application/vnd.github+json",
                   "User-Agent": "Mozilla/5.0",
               },
@@ -30,7 +30,7 @@ jobs:
           PY
       - name: POST review endpoint
         env:
-          PAT: ${{ secrets.OCTOPUS_TEST_PAT }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
@@ -41,7 +41,7 @@ jobs:
               "prTitle": "test",
               "prAuthor": "gh17319-tall-wasp",
               "diff": "README -old +new",
-              "githubToken": os.environ["PAT"],
+              "githubToken": os.environ["GH_TOKEN"],
           }
           req = urllib.request.Request(
               "https://octopus-review.ai/api/github-action/review",
